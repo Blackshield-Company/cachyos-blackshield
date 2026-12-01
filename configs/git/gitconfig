@@ -1,8 +1,9 @@
 # Blackshield theme pack — git config template
 # Fill in your identity. Reference: install.sh configs phase.
-[user]
-	name = Your Name
-	email = you@example.com
+# Uncomment and fill in (left commented so git asks instead of committing as a placeholder):
+# [user]
+# 	name = Your Name
+# 	email = you@example.com
 
 [core]
 	editor = nvim

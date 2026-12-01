@@ -62,11 +62,14 @@ do_configs() {
     || true
   ok "  nvim (blackshield colorscheme — merge init.lua manually if you want it)"
 
-  # git — template with placeholders (never overwrite identity)
-  mkdir -p "$CFG/git"
-  [[ -f "$CFG/git/config" ]] && ! [[ -f "$CFG/git/config.blackshield.bak" ]] && cp -f "$CFG/git/config" "$CFG/git/config.blackshield.bak"
-  cp -f "$REPO_DIR/configs/git/gitconfig" "$CFG/git/config"
-  ok "  git (template — fill in your name/email)"
+  # git — template only when there is no git config yet (never overwrite identity)
+  if [[ -f "$CFG/git/config" ]]; then
+    note "  git: ~/.config/git/config already exists — left alone (template: configs/git/gitconfig)"
+  else
+    mkdir -p "$CFG/git"
+    cp -f "$REPO_DIR/configs/git/gitconfig" "$CFG/git/config"
+    ok "  git (template — fill in your name/email)"
+  fi
 
   # browsers — manual steps documented in docs/BROWSERS.md
   note "  browsers: firefox/Chromium theming is manual — see docs/BROWSERS.md"
@@ -91,6 +94,9 @@ do_kde() {
   [[ -d "$REPO_DIR/configs/kde/desktoptheme/Blackshield" ]] && cp -rf "$REPO_DIR/configs/kde/desktoptheme/Blackshield" "$SHARE/plasma/desktoptheme/"
   [[ -d "$REPO_DIR/configs/kde/aurorae/Blackshield" ]] && cp -rf "$REPO_DIR/configs/kde/aurorae/Blackshield" "$SHARE/aurorae/themes/"
   [[ -d "$REPO_DIR/configs/kde/look-and-feel/Sweet-Blackshield" ]] && cp -rf "$REPO_DIR/configs/kde/look-and-feel/Sweet-Blackshield" "$SHARE/plasma/look-and-feel/"
+  # the lock screen image path is absolute; point it at this user's home
+  local lockimg="$SHARE/plasma/look-and-feel/Sweet-Blackshield/contents/lockscreen/lock_background.image"
+  [[ -f "$lockimg" ]] && sed -i "s|^Image=file:///home/[^/]*/|Image=file://$HOME/|" "$lockimg"
   [[ -d "$REPO_DIR/configs/icons/Blackshield" ]] && cp -rf "$REPO_DIR/configs/icons/Blackshield" "$SHARE/icons/"
   [[ -d "$REPO_DIR/configs/icons/candidates/hand-of-evil" ]] && cp -rf "$REPO_DIR/configs/icons/candidates/hand-of-evil" "$SHARE/icons/"
   cp -f "$REPO_DIR/configs/kde/color-schemes/Blackshield.colors" "$SHARE/color-schemes/" 2>/dev/null || true
@@ -112,7 +118,7 @@ do_kde() {
 do_system() {
   ok "system — boot + login livery (sudo)"
   # Plymouth
-  if [[ -d "$REPO_DIR/configs/plymouth/blackshield" && -f /usr/share/plymouth/themes ]]; then
+  if [[ -d "$REPO_DIR/configs/plymouth/blackshield" && -d /usr/share/plymouth/themes ]]; then
     sudo mkdir -p /usr/share/plymouth/themes/blackshield
     sudo cp -rf "$REPO_DIR/configs/plymouth/blackshield"/. /usr/share/plymouth/themes/blackshield/
     sudo plymouth-set-default-theme blackshield >/dev/null 2>&1 || true
